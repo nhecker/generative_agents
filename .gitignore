@@ -99,4 +99,10 @@ ENV/
 .spyderproject
 
 # Rope project settings
-.ropeproject
+.ropeproject# --- OpenRouter deployment artifacts ---
+environment/static_root/
+environment/frontend_server/db.sqlite3
+environment/frontend_server/storage/*/
+environment/frontend_server/temp_storage/curr_step.json
+*.pyc
+environment/frontend_server/temp_storage/curr_sim_code.json

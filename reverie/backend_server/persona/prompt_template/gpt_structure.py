@@ -12,6 +12,16 @@ import time
 from utils import *
 
 openai.api_key = openai_api_key
+openai.api_base = openai_api_base
+
+
+def _chat_request(prompt, model, **kwargs):
+  completion = openai.ChatCompletion.create(
+    model=model,
+    messages=[{"role": "user", "content": prompt}],
+    **kwargs
+  )
+  return completion["choices"][0]["message"]["content"]
 
 def temp_sleep(seconds=0.1):
   time.sleep(seconds)
@@ -19,11 +29,7 @@ def temp_sleep(seconds=0.1):
 def ChatGPT_single_request(prompt): 
   temp_sleep()
 
-  completion = openai.ChatCompletion.create(
-    model="gpt-3.5-turbo", 
-    messages=[{"role": "user", "content": prompt}]
-  )
-  return completion["choices"][0]["message"]["content"]
+  return _chat_request(prompt, openrouter_chat_model)
 
 
 # ============================================================================
@@ -45,14 +51,10 @@ def GPT4_request(prompt):
   temp_sleep()
 
   try: 
-    completion = openai.ChatCompletion.create(
-    model="gpt-4", 
-    messages=[{"role": "user", "content": prompt}]
-    )
-    return completion["choices"][0]["message"]["content"]
+    return _chat_request(prompt, openrouter_reasoning_model)
   
-  except: 
-    print ("ChatGPT ERROR")
+  except Exception as e:
+    print ("ChatGPT ERROR:", e)
     return "ChatGPT ERROR"
 
 
@@ -70,14 +72,10 @@ def ChatGPT_request(prompt):
   """
   # temp_sleep()
   try: 
-    completion = openai.ChatCompletion.create(
-    model="gpt-3.5-turbo", 
-    messages=[{"role": "user", "content": prompt}]
-    )
-    return completion["choices"][0]["message"]["content"]
+    return _chat_request(prompt, openrouter_chat_model)
   
-  except: 
-    print ("ChatGPT ERROR")
+  except Exception as e:
+    print ("ChatGPT ERROR:", e)
     return "ChatGPT ERROR"
 
 
@@ -208,19 +206,19 @@ def GPT_request(prompt, gpt_parameter):
   """
   temp_sleep()
   try: 
-    response = openai.Completion.create(
-                model=gpt_parameter["engine"],
-                prompt=prompt,
-                temperature=gpt_parameter["temperature"],
-                max_tokens=gpt_parameter["max_tokens"],
-                top_p=gpt_parameter["top_p"],
-                frequency_penalty=gpt_parameter["frequency_penalty"],
-                presence_penalty=gpt_parameter["presence_penalty"],
-                stream=gpt_parameter["stream"],
-                stop=gpt_parameter["stop"],)
-    return response.choices[0].text
-  except: 
-    print ("TOKEN LIMIT EXCEEDED")
+    return _chat_request(
+      prompt,
+      openrouter_chat_model,
+      temperature=gpt_parameter["temperature"],
+      max_tokens=gpt_parameter["max_tokens"],
+      top_p=gpt_parameter["top_p"],
+      frequency_penalty=gpt_parameter["frequency_penalty"],
+      presence_penalty=gpt_parameter["presence_penalty"],
+      stream=gpt_parameter["stream"],
+      stop=gpt_parameter["stop"],
+    )
+  except Exception as e:
+    print ("MODEL REQUEST ERROR:", e)
     return "TOKEN LIMIT EXCEEDED"
 
 
@@ -273,12 +271,12 @@ def safe_generate_response(prompt,
   return fail_safe_response
 
 
-def get_embedding(text, model="text-embedding-ada-002"):
+def get_embedding(text, model=None):
   text = text.replace("\n", " ")
   if not text: 
     text = "this is blank"
   return openai.Embedding.create(
-          input=[text], model=model)['data'][0]['embedding']
+          input=[text], model=model or openrouter_embedding_model)['data'][0]['embedding']
 
 
 if __name__ == '__main__':

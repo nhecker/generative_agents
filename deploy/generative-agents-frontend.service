@@ -1,0 +1,14 @@
+[Unit]
+Description=Generative Agents environment web server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/generative_agents/environment/frontend_server
+ExecStart=/opt/generative_agents/.venv/bin/gunicorn --workers 2 --bind 0.0.0.0:8000 --access-logfile - --error-logfile - frontend_server.wsgi:application
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
